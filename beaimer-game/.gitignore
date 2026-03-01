@@ -31,4 +31,3 @@ vite.config.js.timestamp-*
 # Temporary files
 tmp/
 .gemini/
-package-lock.json
