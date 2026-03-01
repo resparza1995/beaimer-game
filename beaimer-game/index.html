@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>beaimer - Precision Training</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;800&family=Inter:wght@400;600&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <div id="app">
+    <header id="game-header" class="hidden">
+      <nav class="stats-bar" id="game-stats">
+        <div class="stat-item">Speed: <span id="speed-value">1.0x</span></div>
+        <div class="stat-item">Hits:<span id="hit-count">0</span></div>
+        <div class="stat-item">Misses:<span id="miss-count">0</span></div>
+        <div class="stat-item">Accuracy:<span id="accuracy">100%</span></div>
+        <div class="stat-item">CPM:<span id="cpm">0</span></div>
+        <div class="stat-item">Time:<span id="game-timer">00:00</span></div>
+      </nav>
+    </header>
+
+    <div class="game-container">
+      <canvas id="game-canvas"></canvas>
+
+      <div class="menu-overlay" id="main-menu">
+        <div class="menu-card">
+          <img src="/logo-text.png" alt="beaimer" class="menu-brand" id="main-logo">
+          <p id="menu-description">Select your training program to sharpen your precision.</p>
+          <div class="mode-grid">
+            <button class="mode-btn" data-mode="challenge">
+              <span class="title">Challenge Mode</span>
+              <span class="description"><i>3 lives. Speed increases over time.</i></span>
+            </button>
+            <button class="mode-btn" data-mode="training">
+              <span class="title">Training Mode</span>
+              <span class="description"><i>Infinite practice. No lives lost on expirations.</i></span>
+            </button>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; margin-top: 1rem;">
+            <button class="settings-trigger" id="open-settings">
+              <span>Settings</span>
+            </button>
+            <button class="settings-trigger" id="open-metrics">
+              <span>Game Metrics</span>
+            </button>
+          </div>
+          <button class="settings-trigger leaderboard-btn" id="open-leaderboard">
+            <span>🏆 World Ranking (Top 100)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Name Entry Modal -->
+      <div class="menu-overlay hidden" id="name-modal">
+        <div class="menu-card name-card">
+          <h1>New Record!</h1>
+          <p>Enter your name to join the world ranking:</p>
+          <div class="settings-group">
+            <input type="text" id="player-name-input" placeholder="Player Name" maxlength="10">
+          </div>
+          <button class="mode-btn" id="submit-score">
+            <span class="title">Submit Score</span>
+          </button>
+          <button class="settings-trigger" id="skip-score">Skip</button>
+        </div>
+      </div>
+
+      <!-- Leaderboard Modal -->
+      <div class="menu-overlay hidden" id="leaderboard-modal">
+        <div class="menu-card leaderboard-card">
+          <h1>World Ranking</h1>
+          <div class="leaderboard-container">
+            <table id="leaderboard-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Player</th>
+                  <th>Score</th>
+                  <th>Acc</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-body">
+                <!-- Rows will be injected here -->
+              </tbody>
+            </table>
+            <div id="leaderboard-loading" class="hidden">Loading ranking...</div>
+          </div>
+          <button class="mode-btn" id="close-leaderboard">
+            <span class="title">Close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Settings Modal -->
+      <div class="menu-overlay hidden" id="settings-menu">
+        <div class="menu-card settings-card">
+          <h1>Settings</h1>
+          <div class="settings-group">
+            <label for="speed-multiplier">Spawn Speed Multiplier: <span id="multiplier-value">1.0</span>x</label>
+            <input type="range" id="speed-multiplier" min="0.5" max="3.0" step="0.1" value="1.0">
+          </div>
+          <div class="settings-group">
+            <label for="volume-slider">Game Volume: <span id="volume-value">100</span>%</label>
+            <input type="range" id="volume-slider" min="0" max="100" step="1" value="100">
+          </div>
+          <button class="mode-btn" id="save-settings">
+            <span class="title">Save & Close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pause Menu -->
+      <div class="menu-overlay hidden" id="pause-menu">
+        <div class="menu-card">
+          <h1>Paused</h1>
+          <div class="mode-grid">
+            <button class="mode-btn" id="resume-btn">
+              <span class="title">Resume</span>
+              <span class="description">Continue training.</span>
+            </button>
+            <button class="mode-btn" id="quit-btn">
+              <span class="title">Quit</span>
+              <span class="description">Return to main menu.</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metrics Modal -->
+      <div class="menu-overlay hidden" id="metrics-modal">
+        <div class="menu-card metrics-card">
+          <h1>Game Metrics</h1>
+          <div class="metrics-content">
+            <div class="metric-item">
+              <span class="title">Speed Counter</span>
+              <p>Indicates the actual spawn rate multiplier. This value starts according to your settings and increases
+                by 0.1x every 3 seconds in Challenge mode.</p>
+            </div>
+            <div class="metric-item">
+              <span class="title">Accuracy %</span>
+              <p>Represents the ratio between hits and total clicks. Every miss counts, so aim carefully before you
+                click.</p>
+            </div>
+            <div class="metric-item">
+              <span class="title">CPM (Clicks Per Minute)</span>
+              <p>Measures your click frequency over time. It's an indicator of your speed and action rate during the
+                session.</p>
+            </div>
+          </div>
+          <button class="mode-btn" id="close-metrics">
+            <span class="title">Close</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+
+</html>
