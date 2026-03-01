@@ -18,36 +18,49 @@ serve(async (req) => {
     )
 
     const payload = await req.json()
-    console.log("DEBUG: Payload received:", JSON.stringify(payload));
-
     const {
       player_name,
       score,
       accuracy,
       time_elapsed,
-      game_mode,
       session_duration_ms,
       secure_token
     } = payload
 
-    // --- 🛡️ TEMPORARY MINIMAL VALIDATIONS ---
+    // --- 🛡️ ANTI-CHEAT VALIDATIONS ---
 
-    // 1. Honeypot check (Essential)
+    // 1. Honeypot check
     if (secure_token !== 'beaimer_hmn_v1') {
       throw new Error('Unauthorized request source');
     }
 
-    // 2. Data Type Validations (Essential for DB)
+    // 2. Format Validations
     if (!player_name || player_name.length > 15) throw new Error('Invalid name');
-    if (typeof score !== 'number') throw new Error('Score must be a number');
-    if (typeof accuracy !== 'number') throw new Error('Accuracy must be a number');
+    if (typeof score !== 'number' || score < 1) throw new Error('Invalid score');
+    if (typeof accuracy !== 'number' || accuracy < 0 || accuracy > 100) throw new Error('Invalid accuracy');
 
-    // 3. Prevent empty data
-    if (score < 1) throw new Error('Score too low');
+    // 3. Performance Analysis (Speed/Macro check)
+    const durationSec = (session_duration_ms || 1) / 1000;
+    const hitsPerSecond = score / durationSec;
+
+    // Human pros rarely exceed 8-10. 15 is a safe threshold for the best players.
+    if (hitsPerSecond > 15 && score > 20) {
+      throw new Error('Anomalous performance detected (Too fast)');
+    }
+
+    // 4. "God Mode" Accuracy Check
+    // 100% accuracy in long sessions is physically impossible.
+    if (accuracy === 100 && score > 60) {
+      throw new Error('Anomalous accuracy detected');
+    }
+
+    // 5. Impossible Click Interval
+    const msPerHit = session_duration_ms / (score || 1);
+    if (score > 10 && msPerHit < 80) {
+      throw new Error('Inconsistent timing detected');
+    }
 
     // --- ✅ DATABASE INSERTION ---
-    console.log(`DEBUG: Attempting DB insert for ${player_name} (${score} hits)`);
-
     const { data, error } = await supabaseClient
       .from('leaderboard')
       .insert([
@@ -55,18 +68,12 @@ serve(async (req) => {
           player_name: String(player_name),
           score: Number(score),
           accuracy: Number(accuracy),
-          time_elapsed: String(time_elapsed),
-          game_mode: String(game_mode || 'Standard')
+          time_elapsed: String(time_elapsed)
         }
       ])
       .select()
 
-    if (error) {
-      console.error("DEBUG: Database Error:", JSON.stringify(error));
-      throw new Error(`Database Error: ${error.message}`);
-    }
-
-    console.log("DEBUG: Insert successful!");
+    if (error) throw error;
 
     return new Response(JSON.stringify({ success: true, data }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -74,7 +81,6 @@ serve(async (req) => {
     })
 
   } catch (error) {
-    console.error("DEBUG: Request failed:", error.message);
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 400,

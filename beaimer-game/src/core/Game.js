@@ -166,10 +166,9 @@ export class Game {
             const { data, error } = await supabase.functions.invoke('submit-score', {
                 body: {
                     player_name: playerName,
-                    score: this.score.hits,
+                    score: hits,
                     accuracy: accuracy,
                     time_elapsed: timeStr,
-                    game_mode: this.currentMode.name,
                     session_duration_ms: elapsed,
                     secure_token: 'beaimer_hmn_v1'
                 },
