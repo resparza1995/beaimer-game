@@ -156,7 +156,9 @@ export class Game {
     }
 
     async submitScore(playerName) {
-        const accuracy = Math.round((this.score.hits / (this.score.totalClicks || 1)) * 100);
+        const hits = Number(this.score.hits) || 0;
+        const total = Number(this.score.totalClicks) || 1;
+        const accuracy = Math.round((hits / total) * 100) || 0;
         const elapsed = performance.now() - this.gameStartTime;
         const timeStr = this.formatTime(elapsed);
 
