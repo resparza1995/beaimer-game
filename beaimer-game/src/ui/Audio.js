@@ -32,25 +32,27 @@ export class AudioController {
             gain.connect(this.audioCtx.destination);
 
             const baseGain = type === 'pop' ? 0.08 : 0.03;
-            const finalGain = baseGain * this.volume;
+            // Ensure volume is a valid finite number
+            const safeVolume = (isFinite(this.volume) ? this.volume : 1.0);
+            const finalGain = Math.max(0.0001, baseGain * safeVolume);
 
             if (type === 'pop') {
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(800, this.audioCtx.currentTime);
                 gain.gain.setValueAtTime(finalGain, this.audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.0001, this.audioCtx.currentTime + 0.1);
                 osc.start();
                 osc.stop(this.audioCtx.currentTime + 0.1);
             } else {
                 osc.type = 'square';
                 osc.frequency.setValueAtTime(150, this.audioCtx.currentTime);
                 gain.gain.setValueAtTime(finalGain, this.audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.2);
+                gain.gain.exponentialRampToValueAtTime(0.0001, this.audioCtx.currentTime + 0.2);
                 osc.start();
                 osc.stop(this.audioCtx.currentTime + 0.2);
             }
         } catch (e) {
-            console.warn('Audio error:', e);
+            // Silently fail if audio context is not ready or volume is 0
         }
     }
 }

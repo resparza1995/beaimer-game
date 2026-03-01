@@ -23,7 +23,7 @@ export class Game {
 
         this.settings = {
             multiplier: parseFloat(localStorage.getItem('beaimer_multiplier')) || 1.0,
-            volume: parseInt(localStorage.getItem('beaimer_volume')) ?? 100
+            volume: parseInt(localStorage.getItem('beaimer_volume') || '50')
         };
 
         AudioController.setVolume(this.settings.volume);
