@@ -169,8 +169,7 @@ export class Game {
                     score: hits,
                     accuracy: accuracy,
                     time_elapsed: timeStr,
-                    session_duration_ms: elapsed,
-                    secure_token: 'beaimer_hmn_v1'
+                    session_duration_ms: elapsed
                 },
             });
 
