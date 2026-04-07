@@ -1,42 +1,38 @@
-# beaimer - Precision Training
+# BeAimer Game
 
-An elegante and minimalist aim trainer built for precision and speed. Improve your accuracy and click efficiency with this modern web-based trainer.
+BeAimer is a browser-based aim trainer focused on precision, pace, and clean visual feedback.
 
-## 🚀 Getting Started
+## Getting Started
 
-To run the project locally, follow these steps:
+```bash
+npm install
+npm run dev
+```
 
-1. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+Open `http://localhost:5173` in your browser.
 
-2. **Start the development server**:
-   ```bash
-   npm run dev
-   ```
+## Game Modes
 
-3. **Open in browser**:
-   Visit `http://localhost:5173` to start training.
+- Challenge Mode: 3 lives and increasing speed over time.
+- Training Mode: infinite practice with less pressure.
 
-## 🎮 Game Modes
+## Features
 
-- **Challenge Mode**: 3 lives. Speed increases every 3 seconds. Perfect for pushed training.
-- **Training Mode**: Infinite lives. Practice at your own pace without pressure.
+- Adjustable speed multiplier and audio settings
+- Live accuracy, hit count, timer, and CPM metrics
+- Leaderboard integration through the backend Edge Function
+- Local persistence for player settings
 
-## 🛠️ Features
+## Project Structure
 
-- **Customizable Speed**: Adjust the spawn rate in the settings menu.
-- **Live Metrics**: Track your hits, accuracy, and CPM (Clicks Per Minute) in real-time.
-- **Responsive Branding**: Modern glassmorphic UI with beaimer esports branding.
-- **Local Persistence**: Your settings are saved automatically using LocalStorage.
+- `src/core/`: gameplay loop and target lifecycle
+- `src/ui/`: menus, overlays, audio, and effects
+- `src/constants/`: mode configuration
+- `src/lib/`: external service clients
+- `public/`: static assets
 
-## 📁 Project Structure
+## Build
 
-- `src/core/`: Game engine and target logic.
-- `src/ui/`: UI management and visual effects.
-- `src/constants/`: Game mode definitions and configurations.
-- `public/`: High-quality branding assets and icons.
-
----
-Built with Vite, HTML5 Canvas, and Vanilla JavaScript.
+```bash
+npm run build
+```
