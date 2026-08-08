@@ -203,8 +203,12 @@ export class Game {
         if (!this.active || this.paused) return;
 
         const rect = this.canvas.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
+        const cssX = e.clientX - rect.left;
+        const cssY = e.clientY - rect.top;
+
+        // Scale CSS coordinates to internal Canvas resolution (800x600)
+        const x = (cssX / rect.width) * this.canvas.width;
+        const y = (cssY / rect.height) * this.canvas.height;
 
         this.score.totalClicks++;
         let hitFound = false;
@@ -215,7 +219,7 @@ export class Game {
                 this.targets[i].hit = true;
                 this.score.hits++;
                 hitFound = true;
-                EffectsManager.createBloodEffect(this.canvas.parentElement, x, y);
+                EffectsManager.createBloodEffect(this.canvas.parentElement, cssX, cssY);
                 AudioController.play('pop');
                 break;
             }
